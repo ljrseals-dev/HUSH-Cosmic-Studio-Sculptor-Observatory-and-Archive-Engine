@@ -1,0 +1,33 @@
+# Schema-v1 Tempo and Automation Persistence
+
+## Data model
+
+Project JSON may include two additive schema-v1 arrays:
+
+- `tempo_map`: ordered beat/BPM points. When absent or empty, the project uses the implicit default of 120 BPM at beat zero.
+- `automation_lanes`: stable lane ID, non-empty target string, interpolation (`step` or `linear`), and ordered beat/value points.
+
+Older schema-v1 files that omit both arrays remain readable. The schema version remains 1; this change does not introduce a schema-v2 migration.
+
+## Validation
+
+Tempo points must be finite, start at beat zero, use strictly increasing non-negative beat positions, and have BPM in [1, 1000].
+
+Automation lane IDs must be non-empty and unique; targets must be non-empty; interpolation must be one of the supported values; each lane must contain at least one point. Point beats must be finite, non-negative and strictly increasing; point values must be finite.
+
+The parser requires complete numeric-token consumption. Inputs such as `120.5.6` or `0.5.7` are rejected instead of partially parsed. JSON string escaping is decoded using the same project parser path as other persisted IDs and targets.
+
+## Serialization
+
+Double-precision beat and BPM values are emitted with `max_digits10` precision to preserve round-trip equality. Automation values retain float round-trip precision.
+
+## Explicit limits
+
+This is persistence only. It does not implement:
+- sample-accurate automation playback;
+- read/touch/latch/write modes;
+- automation recording;
+- target parameter binding or delivery to the realtime engine;
+- GUI lane editing or curve manipulation.
+
+Do not claim those capabilities from the presence of serialized curves.
