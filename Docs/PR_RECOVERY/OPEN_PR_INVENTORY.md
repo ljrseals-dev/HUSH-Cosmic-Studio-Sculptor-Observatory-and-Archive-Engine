@@ -33,3 +33,41 @@ The following table records the original open PRs and their branch relationship 
 - #74, #70, #67, #64, #63, #62 and #78 require path-by-path comparison because main has advanced substantially since their merge bases.
 
 This inventory is a snapshot. Re-enumerate open PRs and refresh head SHAs before final disposition.
+
+
+## Execution update — 2026-12-22
+
+Integration branch: `apple-cider/hush-pr-recovery-01`; tracking PR: [#108](https://github.com/ljrseals-dev/HUSH-Cosmic-Studio-Sculptor-Observatory-and-Archive-Engine/pull/108).
+
+### Completed dispositions / ports
+
+| Original PR | Evidence and action | Current disposition |
+|---:|---|---|
+| #63 | Current main already contains the `first_block_done` synchronization in `tests/realtime_bus_engine_host_tests.cpp` and the changelog record | Closed as already integrated; branch preserved |
+| #67 | Current main already skips invalid payloads only after record framing is validated; regression covers a later valid record | Closed as already integrated; branch preserved |
+| #74 | Current main contains the recording ring, worker WAV writer, RecordingSession, take coordinator, CMake target and tests; main implementation is newer and includes worker-start/failure handling | Closed as superseded by current main; branch preserved |
+| #99 | Current main has exact matching blob IDs for the command registry GUI, Qt interaction tests, workflow-command docs, completed-DAW map and Pinecone boundary review. Remaining README/ROADMAP/CHANGELOG deltas were ported to #108 | Superseded by main plus #108 documentation; keep open until #108 merges, then close as superseded |
+| #106 | Project-track search by name/stable ID, track navigation, workflow docs and offscreen Qt test ported to #108 | Integrated in #108; CI pending |
+| #64 | `host_lifecycle.hpp/.cpp`, final-save contract tests, CMake registration and lifecycle docs ported to #108. The helper is not yet wired into every Qt/ALSA shutdown path | Integrated in #108; CI pending; app lifecycle gate remains open |
+| #62 | Additive schema-v1 `tempo_map` and `automation_lanes`, strict validation, serialization and round-trip/error tests ported to #108 using main's stricter JSON parser | Integrated in #108; CI pending; live automation remains unimplemented |
+
+### Active integration work
+
+| PR | Current finding | Next action |
+|---:|---|---|
+| #94 | Broad candidate with `RealtimeProjectAudioPipeline`, project track routing, clip playback, recording attachment, meters, bus controls/inserts and host/GUI wiring. Confirmed dirty. Media path loading currently joins project-provided relative paths without a visible root-containment check | Security review and focused port; do not merge wholesale |
+| #95 | Smaller `RealtimeProjectMixer` contribution has been ported to #108. It overlaps the broader #94 pipeline | Treat as provisional; consolidate/remove if #94 pipeline is selected as canonical |
+| #70 | Offline clip-to-bus renderer and `Track::bus_id` model are unique. Its empty-ID fallback differs from #94's selected input-bus fallback | Reconcile routing semantics and preserve schema-v1 compatibility before port |
+| #78 | Adds a configurable hard track ceiling (default 1024, maximum 4096), structural track controls and capacity checks | Review realtime/UI interactions and memory claims; port after project-level architecture decision |
+| #81, #84 | Output and per-track peak/RMS metering | Reconcile measurement points with #94 bus-input/output meters; do not conflate track and bus meters |
+| #82, #88 | Duplicate GUI autosave/recovery lifecycle proposals | Compare unique changes and select one lifecycle owner; #94 also has host recovery integration |
+
+### Current #108 validation state
+
+- Latest branch head at time of this update: `6eb15d2c1acc49d7093dd9912aad520bbc7b0872`.
+- GitHub Actions for that exact head were queued; no pass/fail claim is made here.
+- Earlier #108 revision `d2a86de66e4d03962bd34ebfa53cec17dc635bc2` had the initial project-mixer tranche tested; subsequent commits changed source/tests, so those results are historical only.
+- Local build/tests: `NOT RUN` (container could not resolve github.com for clone; no local worktree was available).
+- Hardware validation: `NOT RUN`.
+
+Do not merge #108 while its current-head CI is missing or red, and do not merge it until the #94/#95 canonical-pipeline decision is settled.
