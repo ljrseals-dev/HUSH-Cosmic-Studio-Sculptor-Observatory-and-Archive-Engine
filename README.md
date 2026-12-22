@@ -5,7 +5,7 @@ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
 NONINFRINGEMENT.
 # HUSH Cosmic Studio — Engine Foundation and Optional Mixer GUI
 
-HUSH is an offline-first C++20 audio-engine foundation with an optional Qt 6 mixer shell and optional Linux ALSA host. **It is not yet a finished DAW or a release-qualified live-audio system.** The current source tree includes project persistence, bus-graph validation, an offline reference renderer, preallocated bus processing, a bounded SPSC parameter queue, stereo audio adapters, recovery/operation-log primitives, and optional host/UI components.
+HUSH is an offline-first C++20 audio-engine foundation with an optional Qt 6 mixer shell and optional Linux ALSA host. **It is not yet a finished DAW or a release-qualified live-audio system.** The current source tree includes project persistence, bus-graph validation, an offline reference renderer, preallocated bus processing, a bounded SPSC parameter queue, stereo audio adapters, recovery/operation-log primitives, and optional host/UI components. Project schema-v1 also supports optional tempo-map and automation-lane persistence; these are saved data structures, not live automation playback.
 
 The source tree also contains recording foundations (a bounded capture ring, worker-side streaming WAV writer, single-stream recording session, and transactional take identity), MIDI learn/MPE foundations, and sample-positioned clip rendering. These are partial capabilities: the ALSA host is not wired to record takes, there is no complete per-track multitrack recording workflow, and plugin hosting is not delivered. The optional live GUI path remains a limited mixer/input-monitor integration, not a complete DAW signal path.
 
@@ -13,7 +13,7 @@ The source tree also contains recording foundations (a bounded capture ring, wor
 
 | Area | Current documented scope | Remaining qualification |
 |---|---|---|
-| Project model | Schema-v1 model and JSON reader/writer; optional media-source and sample-positioned clip metadata | Schema-v2 migration and full session/arrangement editing are not claimed |
+| Project model | Schema-v1 JSON for tracks, buses/routes, media/clips, optional tempo maps and automation lanes | Live automation playback/parameter binding, full session/arrangement editing and schema-v2 migration are not claimed |
 | Engine/core | Bus-graph validation, cycle detection, offline reference rendering, preallocated bus processing, bounded SPSC parameter queue | Full production mixer signal path is incomplete |
 | Audio adapters | Interleaved-stereo adapters; host adapter uses preallocated planar scratch and a callback guard | Hardware timing, xrun behavior, and stress qualification remain outstanding |
 | ALSA | Optional Linux ALSA host, explicitly started | Physical-device startup/shutdown, latency, and long-duration tests are not certified |
