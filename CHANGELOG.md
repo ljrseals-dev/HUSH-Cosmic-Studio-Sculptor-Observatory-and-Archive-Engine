@@ -1,9 +1,8 @@
-## Unreleased — schema-v1 tempo and automation persistence
+## Unreleased — provisional tempo and automation persistence research
 
-- Added optional `tempo_map` and `automation_lanes` arrays without changing the schema version; older schema-v1 projects that omit them remain readable.
-- Validate tempo origin/order/BPM range, unique automation lane IDs, interpolation modes and finite ordered points; reject partially parsed numeric tokens.
-- Preserve escaped lane IDs/targets and double-precision tempo/beat values through JSON round trips.
-- Persistence only: sample-accurate playback, parameter binding, automation recording and GUI lane editing remain unimplemented. Fresh CI is pending.
+- A schema-v1 tempo/automation parser/model experiment is present on PR #108 with strict beat/BPM/interpolation validation and round-trip tests.
+- Merge is blocked: older readers can ignore the new top-level fields and then drop them on save. A schema-v2 migration with v1 read compatibility and explicit upgrade behavior is required before release.
+- Live automation playback, parameter binding, automation recording and GUI lane editing remain unimplemented.
 
 ## Unreleased — host final-save lifecycle contracts\n\n- Added a reusable non-audio shutdown helper that writes the canonical project file before appending the recovery snapshot.\n- Converts project-writer exceptions into typed final-save errors and reports partial failure when journal append fails after the project file was written.\n- Added contract tests for clean shutdown, missing/throwing writers, project-file failure, journal failure and complete success.\n- Application lifecycle wiring remains open; fresh CI is pending and power-loss durability is not claimed.\n\n## Unreleased — command discoverability and project-track search
 
