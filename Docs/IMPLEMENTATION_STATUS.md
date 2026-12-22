@@ -28,6 +28,7 @@
 - [x] Performance harness now enforces a configurable p99 mixer-block processing budget and emits sampled p95/p99/max JSON; CTest smoke coverage added, fresh CI pending. The qualifying 500-track report is still open.
 - [x] Soak harness now enforces a configurable positive RSS-drift bound and emits threshold/result JSON; CTest smoke coverage added, fresh CI pending. The 8-hour report is still open.
 - [ ] Power-loss durability: explicitly not claimed. Current coverage is process-restart recovery of completed records and truncated-tail handling.
+- [x] Added `finalize_dirty_project()` as a reusable non-audio shutdown helper with contract tests for clean shutdown, missing/throwing writers, project-file failure, journal failure after project-file success, and full success. It is not yet wired into every Qt/ALSA shutdown path; application lifecycle integration remains open. Fresh CI for this branch is pending. See [HOST_LIFECYCLE.md](HOST_LIFECYCLE.md).
 - [ ] Autosave controller integrated into an application lifecycle with save-failure surfacing.
 - [ ] Review the contents and intended disposition of the committed `hush-daw-codex-hush-processor-integration-starter (1).zip`; do not delete or relocate it before review.
 - [ ] Optional JACK/PipeWire backends and preservation of historical 0.1.0 tests are not present in this source archive.
