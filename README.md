@@ -7,17 +7,20 @@ NONINFRINGEMENT.
 
 HUSH is an offline-first C++20 audio-engine foundation with an optional Qt 6 mixer shell and optional Linux ALSA host. **It is not yet a finished DAW or a release-qualified live-audio system.** The current source tree includes project persistence, bus-graph validation, an offline reference renderer, preallocated bus processing, a bounded SPSC parameter queue, stereo audio adapters, recovery/operation-log primitives, and optional host/UI components.
 
-Recording, MIDI, plugin hosting, voice control, and complete production-grade multitrack routing are not delivered features. The optional live GUI path is a limited mixer/input-monitor integration, not a complete DAW signal path.
+The source tree also contains recording foundations (a bounded capture ring, worker-side streaming WAV writer, single-stream recording session, and transactional take identity), MIDI learn/MPE foundations, and sample-positioned clip rendering. These are partial capabilities: the ALSA host is not wired to record takes, there is no complete per-track multitrack recording workflow, and plugin hosting is not delivered. The optional live GUI path remains a limited mixer/input-monitor integration, not a complete DAW signal path.
 
 ## Current scope at a glance
 
 | Area | Current documented scope | Remaining qualification |
 |---|---|---|
-| Project model | Schema-v1 model and JSON reader/writer | Schema-v2, migration, and broader session features are not claimed |
+| Project model | Schema-v1 model and JSON reader/writer; optional media-source and sample-positioned clip metadata | Schema-v2 migration and full session/arrangement editing are not claimed |
 | Engine/core | Bus-graph validation, cycle detection, offline reference rendering, preallocated bus processing, bounded SPSC parameter queue | Full production mixer signal path is incomplete |
 | Audio adapters | Interleaved-stereo adapters; host adapter uses preallocated planar scratch and a callback guard | Hardware timing, xrun behavior, and stress qualification remain outstanding |
 | ALSA | Optional Linux ALSA host, explicitly started | Physical-device startup/shutdown, latency, and long-duration tests are not certified |
 | Qt mixer | Optional Qt 6 Widgets mixer shell; with GUI and ALSA enabled, Start Live ALSA connects supported controls to a bounded realtime track-mixer queue | Capture mapping is stereo input channels to tracks 1–2 only; complete track-to-bus/master routing, inserts, full mute/solo behavior, meters, and xrun counters are incomplete |
+| Recording | Bounded SPSC capture ring, worker-side streaming float-WAV writer, single-stream `RecordingSession`, dropped-frame counter, transactional take-ID coordinator | ALSA callback/GUI arming, per-track multitrack recording, playlists/comping/punch, latency compensation, and interruption recovery are incomplete |
+| Arrangement | Schema-v1 media-source/clip metadata and offline clip-to-track renderer | Decoding-on-open, full track-to-bus integration, realtime clip playback, and full editor workflow are incomplete |
+| MIDI | MIDI learn and MPE expression foundations | Complete device I/O, editor, recording/playback, and automation integration are not claimed |
 | Recovery | Recovery journal, process-restart and truncated-tail tests, autosave policy controller | Host lifecycle integration is incomplete; power-loss durability is not claimed |
 | Privacy | Privacy contract and source-level denylist regression check | Source scanning alone cannot prove zero runtime network activity |
 
