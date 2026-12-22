@@ -43,7 +43,13 @@ Recording, MIDI, plugin hosting, Windows/macOS parity, arrangement view, interch
 
 ## HUSH 0.4a recording foundation
 
-- [x] Add a preallocated SPSC capture ring with bounded, non-blocking producer behavior and explicit dropped-frame counts (PR #75; CI pending).
-- [ ] Add a disk-consumer worker and streaming WAV finalization; file I/O must remain off the audio callback.
-- [ ] Integrate capture source/track arming, take IDs and playlists, then punch/comping/crossfades and latency compensation.
-- [ ] Run the Prompt 4 recording gates on deterministic test input and a named audio device; hardware results remain not_run until measured.
+- [x] Add a preallocated SPSC capture ring with bounded, non-blocking producer behavior and explicit dropped-frame counts.
+- [x] Add a disk-consumer worker and streaming IEEE-float WAV finalization.
+- [x] Add a single-stream recording session with preallocated worker scratch, control-thread lifecycle, and finalization.
+- [x] Add transactional take identity assignment for staged clips recorded in one pass.
+- [ ] Integrate ALSA capture callback with the recording session and expose explicit track arming/source selection in the GUI.
+- [ ] Add persisted per-track takes/playlists, punch, comping, and latency measurement/compensation.
+- [ ] Add interruption recovery and disk-full/device-failure fault injection.
+- [ ] Run multitrack and named-device recording acceptance tests; hardware evidence remains NOT RUN.
+
+The integration branch additionally makes writer startup condition-variable driven and makes dropped frames or worker failure cause `RecordingSession::stop()` to fail. Fresh CI is required for those changes.
