@@ -4,7 +4,7 @@
 
 - Branch: `apple-cider/hush-pr-recovery-01`
 - Commit: `3be4cda556aeaa6fe7037065e6387e9e444bd0fc`
-- Tracking PR: [#108](https://github.com/ljrseals-dev/HUSH-Cosmic-Studio-Observatory-and-Archive-Engine/pull/108)
+- Tracking PR: [#108](https://github.com/ljrseals-dev/HUSH-Cosmic-Studio-Sculptor-Observatory-and-Archive-Engine/pull/108)
 
 ## Automated evidence
 
@@ -12,7 +12,7 @@
 
 <badge>PASS</badge>
 
-- GitHub Actions run: [51144004936](https://github.com/ljrseals-dev/HUSH-Cosmic-Studio-Observatory-and-Archive-Engine/actions/runs/51144004936)
+- GitHub Actions run: [51144004936](https://github.com/ljrseals-dev/HUSH-Cosmic-Studio-Sculptor-Observatory-and-Archive-Engine/actions/runs/51144004936)
 - Job: `build-test-package`
 - Exact tested head: `3be4cda556aeaa6fe7037065e6387e9e444bd0fc`
 - Steps passed: checkout, offline core CMake configure, build, tests, source archive/checksum creation and artifact upload.
