@@ -351,7 +351,7 @@ std::string to_json(const Project& p) {
             o << (j ? ", " : "") << "{\"beat\": "
               << std::setprecision(std::numeric_limits<double>::max_digits10) << point.beat
               << ", \"value\": " << std::setprecision(std::numeric_limits<float>::max_digits10)
-              << point.value;
+              << point.value << "}";
         }
         o << "]}";
     }
