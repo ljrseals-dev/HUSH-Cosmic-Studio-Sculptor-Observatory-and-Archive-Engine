@@ -20,18 +20,11 @@ PR #94's pipeline is the broader candidate because it also includes clip playbac
 
 Status: provisional; no final integration claim.
 
-## Decision 003 — Preserve schema-v1 compatibility
+## Decision 003 — Persisted routing/automation fields require a schema-v2 compatibility contract
 
-PR #94 adds optional track bus IDs, bus controls and insert metadata while retaining schema_version 1. PR #70's branch proposes a different schema-v2 transition. The current main baseline is schema-v1.
+The current reader does not preserve arbitrary unknown fields. Older HUSH versions may load a project containing new tempo/automation/routing fields and then save it without those fields. PR #62's optional schema-v1 arrays and PR #94's schema-v1 Track::bus_id/bus-control/insert fields therefore do not establish safe backward compatibility. PR #70 explicitly proposes schema-v2 Track::bus_id, but its clip-bus renderer currently rejects schema_version 2 even though its test fixture uses version 2.
 
-Do not silently change schema version. First define:
-- how old projects with no bus IDs load;
-- how explicit bus IDs are validated;
-- whether inserts and bus controls are additive schema-v1 fields or require a migration;
-- how project round-trip and invalid-field behavior are tested;
-- how empty bus IDs behave for capture and clip playback.
-
-No schema migration is approved by this log.
+Do not merge these persisted fields as schema-v1 without an explicit preservation strategy. Define schema-v2 with v1 read compatibility, explicit upgrade behavior, v2 round-trip tests and fail-closed handling by older readers. The provisional tempo/automation implementation in PR #108 is blocked pending that design. See [SCHEMA_MIGRATION_BLOCKER.md](SCHEMA_MIGRATION_BLOCKER.md).
 
 ## Decision 004 — Security review required for project media paths
 
