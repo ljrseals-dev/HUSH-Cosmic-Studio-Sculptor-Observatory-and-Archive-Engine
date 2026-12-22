@@ -1,13 +1,17 @@
-# Schema-v1 Tempo and Automation Persistence
+# Provisional Tempo and Automation Persistence
 
-## Data model
+## Status — blocked from merge
 
-Project JSON may include two additive schema-v1 arrays:
+The current branch contains a provisional implementation, but it must not be merged as schema-v1. Older HUSH readers can ignore unknown top-level arrays and then drop them on save. A schema-v2 migration is required; see [SCHEMA_MIGRATION_BLOCKER.md](PR_RECOVERY/SCHEMA_MIGRATION_BLOCKER.md).
+
+## Provisional data model
+
+The current experiment adds two arrays:
 
 - `tempo_map`: ordered beat/BPM points. When absent or empty, the project uses the implicit default of 120 BPM at beat zero.
 - `automation_lanes`: stable lane ID, non-empty target string, interpolation (`step` or `linear`), and ordered beat/value points.
 
-Older schema-v1 files that omit both arrays remain readable. The schema version remains 1; this change does not introduce a schema-v2 migration.
+This experiment currently keeps schema_version 1, which is not accepted as a safe compatibility contract. The final implementation must move these fields into schema-v2 (or provide unknown-field preservation) while retaining v1 read support.
 
 ## Validation
 
