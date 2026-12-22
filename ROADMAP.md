@@ -2,6 +2,16 @@
 
 This roadmap tracks the 0.2 foundation toward a release. A milestone is not complete merely because its source compiles; required tests and target-machine evidence must be recorded.
 
+## Professional DAW workflow and command discoverability
+
+The Qt mixer shell has a stable QAction registry shared by menu entries, keyboard shortcuts and the searchable command palette. Ctrl+K searches enabled commands and project tracks; selecting a track navigates to its row. This is a mixer-shell workflow slice, not a complete DAW, editable keymap, or macro system. The broader feature-coverage audit and architecture transitions are documented in [Docs/PRO_DAW_FEATURE_PARITY_AUDIT_2026-11.md](Docs/PRO_DAW_FEATURE_PARITY_AUDIT_2026-11.md) and [Docs/COMPLETED_DAW_REFERENCE_AND_INTEGRATION_MAP.md](Docs/COMPLETED_DAW_REFERENCE_AND_INTEGRATION_MAP.md).
+
+- [x] Register implemented menu, shortcut and palette commands through shared QAction handlers.
+- [x] Add project-track name/stable-ID search and navigation in the command palette.
+- [ ] Add editable keymaps, conflict detection, context scopes and command macros.
+- [ ] Expand object search only when the corresponding navigation views exist.
+- [ ] Continue the canonical routing, recording, recovery, metering and performance integration before claiming professional-DAW feature parity.
+
 ## Current baseline — 0.2.0 / optional 0.3a GUI shell
 
 - [x] Headless C++20 project model, schema-v1 persistence, bus graph validation, offline renderer, preallocated bus processor, SPSC parameter queue.
