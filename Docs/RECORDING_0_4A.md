@@ -1,24 +1,37 @@
-# HUSH 0.4a — recording capture foundation
+# HUSH 0.4a — recording foundation
 
-## Delivered slice
+## Implemented source
 
-RecordingRingBuffer is a preallocated, single-producer/single-consumer interleaved-float ring. The capture side writes complete frames to storage allocated by configure() before audio starts. A non-realtime consumer drains complete frames and can pass them to a disk writer. Ring operations do not allocate, lock, log, or perform file I/O.
+The current `main` tree contains the following recording primitives:
 
-If the consumer falls behind, the producer accepts only available whole frames and increments dropped_frames(). Capture never blocks waiting for disk. The application must surface dropped-frame counts and treat any nonzero count as a recording integrity error; it must not silently label the take complete.
+- `RecordingRingBuffer`: preallocated SPSC interleaved-float capture storage. The capture producer accepts complete frames without allocation, locks, logging, or file I/O. Overflow is counted as dropped frames.
+- `WavStreamWriter`: worker-side incremental IEEE-float RIFF/WAVE writer with final header patching. RF64 and files beyond the RIFF size limit are not supported.
+- `RecordingSession`: owns the capture ring, preallocated worker scratch, a disk-consumer thread, drain/stop lifecycle, and frame/drop counters.
+- `take_coordinator.hpp`: transactional assignment of one project-scoped take identity to a set of clips recorded in the same pass.
 
-## Thread ownership and lifecycle
+The recording session is a single interleaved stream with up to eight channels. It is not a complete per-track multitrack recorder or take-playlist/comping implementation.
 
-1. Construct/configure on the control thread while capture and drain are stopped.
-2. Start the disk-consumer worker before enabling capture.
-3. Only the audio/capture thread calls capture().
-4. Only one non-realtime consumer calls drain().
-5. Stop/disarm capture first, then let the consumer drain remaining frames and close its file.
-6. Do not call configure() concurrently with either side. Reconfiguration is only valid when both sides are stopped.
+## Thread ownership
 
-The class stores interleaved normalized float samples and preserves frame order. Capacity is fixed at configuration; it does not grow while recording.
+1. Configure and start the session from a control thread before enabling capture.
+2. Call `capture()` only from the single capture/audio producer.
+3. The worker drains the ring and performs all WAV file I/O.
+4. Call `stop()` from a control thread. It stops accepting frames, drains queued frames when the writer remains healthy, finalizes the WAV header, and joins the worker.
+5. A failed writer or any nonzero dropped-frame count makes `stop()` return false. A caller must not mark such a take complete.
+6. Never call `start()`, `stop()`, or file-writing APIs from the realtime callback.
 
-## Limits and remaining 0.4 work
+The worker's condition-variable wait is outside the capture callback. The capture ring remains bounded and nonblocking.
 
-This 0.4a slice is the bounded capture-buffer primitive and its contract tests. It does not yet provide the worker thread, streaming WAV file finalization, track arming, take UUIDs/playlists, punch modes, comping, crossfades, latency compensation, or actual ALSA capture-to-file wiring. No recording or hardware-validation claim is made until those integrations and the Prompt 4 gates pass.
+## Current limitations
 
-No runtime network dependency is added. File I/O must remain on the consumer/control side, never in the audio callback.
+The following are not established by these primitives:
+
+- ALSA capture callback-to-`RecordingSession::capture()` integration and GUI track arming.
+- Independent per-track streams and synchronized multitrack takes.
+- Persisted take playlists, active-take selection, comping, punch-in/out, and pre/post-roll.
+- Input monitoring, loopback latency measurement, or latency compensation.
+- Recording interruption recovery that reconstructs a valid take after process/device failure.
+- RF64 or segmented rollover for recordings that exceed the RIFF/WAVE size limit.
+- Physical-device recording integrity, 8-track × 10-minute acceptance, or long-duration stability.
+
+These remain open gates. No hardware or release qualification is implied by source presence or unit-test coverage.
