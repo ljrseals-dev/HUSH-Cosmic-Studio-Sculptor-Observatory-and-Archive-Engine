@@ -36,6 +36,11 @@ A green CI job establishes only the configuration and tests that actually ran. I
 
 
 ## Recording milestone 0.4a
-- [x] Added preallocated SPSC interleaved-float capture ring; capture and drain operate on complete frames without allocation or I/O.
-- [x] Overflow is counted as dropped frames and exposed to the control side.
-- [ ] Off-thread disk writer, streaming WAV finalization, track arm/disarm, takes/playlists, punch, comping, crossfades, latency compensation, and ALSA capture-to-file integration remain incomplete. Do not claim recording is production-ready.
+
+- [x] Preallocated SPSC capture ring with whole-frame overflow accounting.
+- [x] Worker-side streaming IEEE-float WAV writer and RIFF header finalization.
+- [x] Single-stream `RecordingSession` with preallocated drain scratch and control-thread start/stop.
+- [x] Transactional project take-identity coordinator for staged clips.
+- [ ] ALSA capture callback and GUI track-arm integration; per-track multitrack capture and take playlists remain open.
+- [ ] Punch/comping/crossfades, latency measurement/compensation, interruption recovery, and RF64/segmented rollover remain open.
+- [ ] Dropped-frame stop-failure and worker-startup changes on the integration branch require fresh CI; physical-device and long-duration tests remain NOT RUN.

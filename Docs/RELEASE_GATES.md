@@ -38,9 +38,9 @@ See [PHASE_1_TO_7_EXECUTION.md](PHASE_1_TO_7_EXECUTION.md) for the seven-phase c
 
 | Gate | Evidence | Status |
 |---|---|---|
-| Preallocated capture ring | PR #75 adds SPSC interleaved-float ring and boundary/wrap/overflow tests; CI run [39408852666](https://github.com/ljrseals-dev/HUSH-Cosmic-Studio-Sculptor-Observatory-and-Archive-Engine/actions/runs/39408852666) | Pending while CI runs |
-| Off-thread streaming WAV writer and finalized file header | Not implemented in this slice | Open |
-| Track arming, take IDs/playlists, punch, comping, crossfades | Not implemented in this slice | Open |
+| Capture ring, disk worker, streaming WAV, and session lifecycle | Main contains a bounded SPSC ring, worker-side WAV writer, and single-stream `RecordingSession`; existing contract tests cover capture, finalization, sample order, and ring overflow accounting | Source and prior CI evidence exist; the current branch's fail-closed dropped-frame changes need fresh CI; ALSA callback/GUI arming remains open |
+| Transactional take identity | `assign_recording_take` validates and assigns one identity to staged clips from a simultaneous pass; contract test registered in CMake | Source present on main; fresh CI for this branch required |
+|
 | 8 tracks × 10 minutes, sample-accurate lengths, no dropped frames | No qualifying run | Open |
 | Punch accuracy ±1 sample, latency compensation/loopback | No device measurement | Open |
 

@@ -159,3 +159,9 @@ Notable repository changes. This is a development changelog, not a claim of a fi
 - Added configurable positive RSS-drift threshold to the synthetic headless soak; JSON reports threshold and pass/fail and exits non-zero when exceeded.
 - Registered a short CTest smoke test for both harnesses and documented full-duration commands and evidence requirements.
 - Full 500-track qualification and the eight-hour soak remain unrun until machine-specific reports are produced; no hardware validation is claimed.
+## Unreleased — recording-session integrity handling
+
+- The recording worker now waits for writer startup through its condition variable rather than a sleep/poll loop.
+- A disk-write failure stops the consumer instead of repeatedly draining and discarding queued audio.
+- `RecordingSession::stop()` now fails when the worker failed or any capture frames were dropped, and returns an explicit dropped-frame integrity error when applicable.
+- These changes are source-written only in this commit. Local compilation, CTest, sanitizer runs, and hardware recording validation are NOT RUN.
