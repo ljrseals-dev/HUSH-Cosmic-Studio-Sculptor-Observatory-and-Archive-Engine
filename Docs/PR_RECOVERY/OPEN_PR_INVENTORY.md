@@ -49,15 +49,15 @@ Integration branch: `apple-cider/hush-pr-recovery-01`; tracking PR: [#108](https
 | #99 | Current main has exact matching blob IDs for the command registry GUI, Qt interaction tests, workflow-command docs, completed-DAW map and Pinecone boundary review. Remaining README/ROADMAP/CHANGELOG deltas were ported to #108 | Superseded by main plus #108 documentation; keep open until #108 merges, then close as superseded |
 | #106 | Project-track search by name/stable ID, track navigation, workflow docs and offscreen Qt test ported to #108 | Integrated in #108; CI pending |
 | #64 | `host_lifecycle.hpp/.cpp`, final-save contract tests, CMake registration and lifecycle docs ported to #108. The helper is not yet wired into every Qt/ALSA shutdown path | Integrated in #108; CI pending; app lifecycle gate remains open |
-| #62 | Additive schema-v1 `tempo_map` and `automation_lanes`, strict validation, serialization and round-trip/error tests ported to #108 using main's stricter JSON parser | Integrated in #108; CI pending; live automation remains unimplemented |
+| #62 | Provisional tempo/automation parser/model port exists in #108, but schema-v1 is not safe because older readers may drop unknown fields on save | Blocked pending schema-v2 migration design; do not merge the provisional port |
 
 ### Active integration work
 
 | PR | Current finding | Next action |
 |---:|---|---|
-| #94 | Broad candidate with `RealtimeProjectAudioPipeline`, project track routing, clip playback, recording attachment, meters, bus controls/inserts and host/GUI wiring. Confirmed dirty. Media path loading currently joins project-provided relative paths without a visible root-containment check | Security review and focused port; do not merge wholesale |
+| #94 | Broad candidate with `RealtimeProjectAudioPipeline`, project track routing, clip playback, recording attachment, meters, bus controls/inserts and host/GUI wiring. Confirmed dirty. Media path containment and schema-v1 persisted-field compatibility are blockers | Security review, schema-v2 migration and focused port; do not merge wholesale |
 | #95 | Smaller `RealtimeProjectMixer` contribution has been ported to #108. It overlaps the broader #94 pipeline | Treat as provisional; consolidate/remove if #94 pipeline is selected as canonical |
-| #70 | Offline clip-to-bus renderer and `Track::bus_id` model are unique. Its empty-ID fallback differs from #94's selected input-bus fallback | Reconcile routing semantics and preserve schema-v1 compatibility before port |
+| #70 | Offline clip-to-bus renderer and schema-v2 `Track::bus_id` are unique. Test fixture uses schema_version 2 while renderer rejects anything except schema_version 1 | Fix schema mismatch; reconcile schema-v2 with #94 and #62 before port |
 | #78 | Adds a configurable hard track ceiling (default 1024, maximum 4096), structural track controls and capacity checks | Review realtime/UI interactions and memory claims; port after project-level architecture decision |
 | #81, #84 | Output and per-track peak/RMS metering | Reconcile measurement points with #94 bus-input/output meters; do not conflate track and bus meters |
 | #82, #88 | Duplicate GUI autosave/recovery lifecycle proposals | Compare unique changes and select one lifecycle owner; #94 also has host recovery integration |
