@@ -21,6 +21,7 @@ The Qt mixer shell has a stable QAction registry shared by menu entries, keyboar
 - [x] Validate the project bus-to-WAV export path in CI (PR #42); complete-arrangement rendering remains separate.
 - [x] Add offline PCM16/float32 WAV decoding with size limits and contract tests.
 - [x] Add optional schema-v1 media-source metadata and sample-positioned clip persistence with validation tests.
+- [x] Add additive schema-v1 tempo-map and automation-lane persistence with strict validation and round-trip tests; live automation playback and parameter binding remain open.
 - [ ] Connect decoded clip buffers to track gain/pan/mute/solo and route complete arrangement rendering through the bus graph.
 - [ ] Verify remaining committed archive contents and remove redundant binary archives.
 - [x] Wire GUI fader/pan/mute/solo and undo/redo to bounded realtime commands through an explicitly started ALSA live monitor (source mapping limited to capture L/R → tracks 1–2).
