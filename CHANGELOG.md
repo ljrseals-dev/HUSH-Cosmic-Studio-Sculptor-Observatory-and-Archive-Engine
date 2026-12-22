@@ -1,4 +1,4 @@
-## Unreleased — command discoverability and project-track search
+## Unreleased — host final-save lifecycle contracts\n\n- Added a reusable non-audio shutdown helper that writes the canonical project file before appending the recovery snapshot.\n- Converts project-writer exceptions into typed final-save errors and reports partial failure when journal append fails after the project file was written.\n- Added contract tests for clean shutdown, missing/throwing writers, project-file failure, journal failure and complete success.\n- Application lifecycle wiring remains open; fresh CI is pending and power-loss durability is not claimed.\n\n## Unreleased — command discoverability and project-track search
 
 - Document the existing stable QAction registry shared by Qt mixer menus, keyboard shortcuts and the searchable Ctrl+K palette.
 - Extend the palette to search project track names and stable IDs; selecting a track navigates to and selects its mixer row without mutating project state.
