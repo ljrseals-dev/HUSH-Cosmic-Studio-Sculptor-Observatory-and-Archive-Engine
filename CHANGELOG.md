@@ -1,3 +1,10 @@
+## Unreleased — command discoverability and project-track search
+
+- Document the existing stable QAction registry shared by Qt mixer menus, keyboard shortcuts and the searchable Ctrl+K palette.
+- Extend the palette to search project track names and stable IDs; selecting a track navigates to and selects its mixer row without mutating project state.
+- Commands and track results are local-only. Clips, groups, buses and memory locations remain excluded until corresponding navigation views exist.
+- Added offscreen Qt interaction coverage for track search/navigation. Fresh CI for the recovery branch is required; no hardware behavior is implied.
+
 ## Unreleased — root-level JSON member parsing
 
 - Locate schema-v1 fields only as root-object members, not key-like text embedded inside escaped project IDs or other string values.
