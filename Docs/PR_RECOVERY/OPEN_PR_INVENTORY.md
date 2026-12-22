@@ -71,3 +71,12 @@ Integration branch: `apple-cider/hush-pr-recovery-01`; tracking PR: [#108](https
 - Hardware validation: `NOT RUN`.
 
 Do not merge #108 while its current-head CI is missing or red, and do not merge it until the #94/#95 canonical-pipeline decision is settled.
+
+
+### Latest validation refresh
+
+- Recovery branch tip: `ab7c9bcb61abf1c1be6387ee86af5c4a1a7460b9` (documentation-only commits after the tested source/test revision).
+- Core build/test/package workflow passed on source/test revision `3be4cda556aeaa6fe7037065e6387e9e444bd0fc`, run [51144004936](https://github.com/ljrseals-dev/HUSH-Cosmic-Studio-Sculptor-Observatory-and-Archive-Engine/actions/runs/51144004936).
+- The extended HUSH 0.2 matrix run [51144970317](https://github.com/ljrseals-dev/HUSH-Cosmic-Studio-Sculptor-Observatory-and-Archive-Engine/actions/runs/51144970317) and HUSH 0.4a workflow [51144970371](https://github.com/ljrseals-dev/HUSH-Cosmic-Studio-Sculptor-Observatory-and-Archive-Engine/actions/runs/51144970371) were queued on source/test-identical commit `85101761811dcb31e524b31787010b5f2afc6261`; they were not complete at the time of this update.
+- No current-head Qt/ALSA/ASan/TSan pass is claimed. Hardware validation remains NOT RUN.
+- Schema-v1 tempo/automation work is explicitly provisional and blocked pending schema-v2 migration; do not merge PR #108 until the blocker is resolved.
