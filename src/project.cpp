@@ -186,6 +186,15 @@ bool parse_float_token(const std::string& text, float& value) {
     return true;
 }
 
+bool parse_double_token(const std::string& text, double& value) {
+    double parsed = 0.0;
+    const auto result = std::from_chars(text.data(), text.data() + text.size(),
+                                         parsed, std::chars_format::general);
+    if (result.ec != std::errc{} || result.ptr != text.data() + text.size()) return false;
+    value = parsed;
+    return true;
+}
+
 std::string law_name(PanLaw law) {
     return law == PanLaw::LegacyMinus4_5dB ? "legacy_minus_4_5_db" : "equal_power_minus_3_db";
 }
@@ -320,6 +329,33 @@ std::string to_json(const Project& p) {
           << "\", \"take_number\": " << clip.take_number << "}";
     }
     if (!p.clips.empty()) o << "\n  ";
+    o << "],\n  \"tempo_map\": [";
+    for (std::size_t i = 0; i < p.tempo_map.size(); ++i) {
+        const auto& point = p.tempo_map[i];
+        o << (i ? ",\n" : "\n") << "    {\"beat\": "
+          << std::setprecision(std::numeric_limits<double>::max_digits10) << point.beat
+          << ", \"bpm\": " << std::setprecision(std::numeric_limits<double>::max_digits10)
+          << point.bpm << "}";
+    }
+    if (!p.tempo_map.empty()) o << "\n  ";
+    o << "],\n  \"automation_lanes\": [";
+    for (std::size_t i = 0; i < p.automation_lanes.size(); ++i) {
+        const auto& lane = p.automation_lanes[i];
+        o << (i ? ",\n" : "\n") << "    {\"id\": \"" << escape_json(lane.id)
+          << "\", \"target\": \"" << escape_json(lane.target)
+          << "\", \"interpolation\": \""
+          << (lane.interpolation == ProjectAutomationInterpolation::Step ? "step" : "linear")
+          << "\", \"points\": [";
+        for (std::size_t j = 0; j < lane.points.size(); ++j) {
+            const auto& point = lane.points[j];
+            o << (j ? ", " : "") << "{\"beat\": "
+              << std::setprecision(std::numeric_limits<double>::max_digits10) << point.beat
+              << ", \"value\": " << std::setprecision(std::numeric_limits<float>::max_digits10)
+              << point.value << "}";
+        }
+        o << "]}";
+    }
+    if (!p.automation_lanes.empty()) o << "\n  ";
     o << "]\n}\n";
     return o.str();
 }
@@ -517,6 +553,80 @@ bool from_json(const std::string& s, Project& out, Error& e) {
     if (p.clips.size() != expected_objects) {
         e={"audio_clip_parse_failed","","One or more clip objects did not match schema-v1 fields","error"}; return false;
     }
+    if (!extract_array(s, "tempo_map", body, false, e)) return false;
+    if (!count_object_array_items(body, expected_objects)) {
+        e={"tempo_map_array_invalid","","Tempo map must contain complete JSON objects","error"}; return false;
+    }
+    const std::regex tempo_re(R"json(\{\s*"beat"\s*:\s*(-?[0-9.eE+]+)\s*,\s*"bpm"\s*:\s*(-?[0-9.eE+]+)\s*\})json");
+    begin = std::sregex_iterator(body.begin(), body.end(), tempo_re);
+    double previous_tempo_beat = -1.0;
+    for (auto it = begin; it != end; ++it) {
+        double beat = 0.0;
+        double bpm = 0.0;
+        if (!parse_double_token((*it)[1].str(), beat) ||
+            !parse_double_token((*it)[2].str(), bpm)) {
+            e={"tempo_point_number_invalid","","Tempo point number is invalid","error"}; return false;
+        }
+        if (!std::isfinite(beat) || !std::isfinite(bpm) || beat < 0.0 ||
+            beat <= previous_tempo_beat || bpm < 1.0 || bpm > 1000.0 ||
+            (p.tempo_map.empty() && beat != 0.0)) {
+            e={"tempo_point_invalid","","Tempo map points must start at beat zero, be strictly ordered, and use 1–1000 BPM","error"}; return false;
+        }
+        p.tempo_map.push_back({beat, bpm});
+        previous_tempo_beat = beat;
+    }
+    if (p.tempo_map.size() != expected_objects) {
+        e={"tempo_map_parse_failed","","One or more tempo points did not match schema-v1 fields","error"}; return false;
+    }
+
+    if (!extract_array(s, "automation_lanes", body, false, e)) return false;
+    if (!count_object_array_items(body, expected_objects)) {
+        e={"automation_lane_array_invalid","","Automation lanes must contain complete JSON objects","error"}; return false;
+    }
+    const std::regex lane_re(R"json(\{\s*"id"\s*:\s*"((?:\\.|[^"\\])*)"\s*,\s*"target"\s*:\s*"((?:\\.|[^"\\])*)"\s*,\s*"interpolation"\s*:\s*"(step|linear)"\s*,\s*"points"\s*:\s*\[([\s\S]*?)\]\s*\})json");
+    const std::regex automation_point_re(R"json(\{\s*"beat"\s*:\s*(-?[0-9.eE+]+)\s*,\s*"value"\s*:\s*(-?[0-9.eE+]+)\s*\})json");
+    begin = std::sregex_iterator(body.begin(), body.end(), lane_re);
+    std::unordered_set<std::string> lane_ids;
+    for (auto it = begin; it != end; ++it) {
+        const auto& x = *it;
+        ProjectAutomationLane lane;
+        if (!unescape_json(x[1].str(), lane.id) || !unescape_json(x[2].str(), lane.target)) {
+            e={"automation_lane_string_invalid","","Automation lane strings contain an invalid JSON escape","error"}; return false;
+        }
+        lane.interpolation = x[3].str() == "step"
+            ? ProjectAutomationInterpolation::Step : ProjectAutomationInterpolation::Linear;
+        if (lane.id.empty() || lane.target.empty() || !lane_ids.insert(lane.id).second) {
+            e={"automation_lane_invalid",lane.id,"Automation lane ID and target must be non-empty and IDs unique","error"}; return false;
+        }
+        const std::string points_body = x[4].str();
+        std::size_t expected_points = 0U;
+        if (!count_object_array_items(points_body, expected_points)) {
+            e={"automation_points_invalid",lane.id,"Automation points must be complete JSON objects","error"}; return false;
+        }
+        auto point_it = std::sregex_iterator(points_body.begin(), points_body.end(), automation_point_re);
+        double previous_beat = -1.0;
+        for (; point_it != end; ++point_it) {
+            double beat = 0.0;
+            float value = 0.0F;
+            if (!parse_double_token((*point_it)[1].str(), beat) ||
+                !parse_float_token((*point_it)[2].str(), value)) {
+                e={"automation_point_number_invalid",lane.id,"Automation point number is invalid","error"}; return false;
+            }
+            if (!std::isfinite(beat) || !std::isfinite(value) || beat < 0.0 || beat <= previous_beat) {
+                e={"automation_point_invalid",lane.id,"Automation points must have finite values and strictly increasing non-negative beats","error"}; return false;
+            }
+            lane.points.push_back({beat, value});
+            previous_beat = beat;
+        }
+        if (lane.points.empty() || lane.points.size() != expected_points) {
+            e={"automation_points_missing",lane.id,"Automation lane requires at least one valid point","error"}; return false;
+        }
+        p.automation_lanes.push_back(std::move(lane));
+    }
+    if (p.automation_lanes.size() != expected_objects) {
+        e={"automation_lane_parse_failed","","One or more automation lanes did not match schema-v1 fields","error"}; return false;
+    }
+
     out=std::move(p); e={}; return true;
 }
 }

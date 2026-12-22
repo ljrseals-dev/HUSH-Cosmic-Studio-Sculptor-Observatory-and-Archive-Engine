@@ -2,6 +2,16 @@
 
 This roadmap tracks the 0.2 foundation toward a release. A milestone is not complete merely because its source compiles; required tests and target-machine evidence must be recorded.
 
+## Professional DAW workflow and command discoverability
+
+The Qt mixer shell has a stable QAction registry shared by menu entries, keyboard shortcuts and the searchable command palette. Ctrl+K searches enabled commands and project tracks; selecting a track navigates to its row. This is a mixer-shell workflow slice, not a complete DAW, editable keymap, or macro system. The broader feature-coverage audit and architecture transitions are documented in [Docs/PRO_DAW_FEATURE_PARITY_AUDIT_2026-11.md](Docs/PRO_DAW_FEATURE_PARITY_AUDIT_2026-11.md) and [Docs/COMPLETED_DAW_REFERENCE_AND_INTEGRATION_MAP.md](Docs/COMPLETED_DAW_REFERENCE_AND_INTEGRATION_MAP.md).
+
+- [x] Register implemented menu, shortcut and palette commands through shared QAction handlers.
+- [x] Add project-track name/stable-ID search and navigation in the command palette.
+- [ ] Add editable keymaps, conflict detection, context scopes and command macros.
+- [ ] Expand object search only when the corresponding navigation views exist.
+- [ ] Continue the canonical routing, recording, recovery, metering and performance integration before claiming professional-DAW feature parity.
+
 ## Current baseline — 0.2.0 / optional 0.3a GUI shell
 
 - [x] Headless C++20 project model, schema-v1 persistence, bus graph validation, offline renderer, preallocated bus processor, SPSC parameter queue.
@@ -11,6 +21,7 @@ This roadmap tracks the 0.2 foundation toward a release. A milestone is not comp
 - [x] Validate the project bus-to-WAV export path in CI (PR #42); complete-arrangement rendering remains separate.
 - [x] Add offline PCM16/float32 WAV decoding with size limits and contract tests.
 - [x] Add optional schema-v1 media-source metadata and sample-positioned clip persistence with validation tests.
+- [ ] Define and implement schema-v2 migration for tempo maps, automation lanes, persisted track routing and inserts; retain schema-v1 read compatibility and fail closed on unsupported fields. A provisional tempo/automation implementation exists on PR #108 but is blocked from merge.
 - [ ] Connect decoded clip buffers to track gain/pan/mute/solo and route complete arrangement rendering through the bus graph.
 - [ ] Verify remaining committed archive contents and remove redundant binary archives.
 - [x] Wire GUI fader/pan/mute/solo and undo/redo to bounded realtime commands through an explicitly started ALSA live monitor (source mapping limited to capture L/R → tracks 1–2).

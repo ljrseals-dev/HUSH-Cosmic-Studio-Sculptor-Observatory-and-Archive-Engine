@@ -22,6 +22,7 @@ add_library(hush_core
     src/realtime_bus_engine_host.cpp
     src/realtime_track_mixer.cpp
     src/realtime_track_bus_router.cpp
+    src/realtime_project_mixer.cpp
     src/transport_engine.cpp
     src/automation_lane.cpp
     src/midi_learn.cpp
@@ -32,6 +33,7 @@ add_library(hush_core
     src/mixer_engine_bridge.cpp
     src/recovery_journal.cpp
     src/autosave_controller.cpp
+    src/host_lifecycle.cpp
     src/wav_writer.cpp
     src/wav_reader.cpp
     src/recording_ring_buffer.cpp
@@ -180,6 +182,10 @@ if(HUSH_BUILD_TESTS)
   target_link_libraries(hush_realtime_track_bus_router_tests PRIVATE hush_core)
   add_test(NAME hush_realtime_track_bus_router_tests COMMAND hush_realtime_track_bus_router_tests)
 
+  add_executable(hush_realtime_project_mixer_tests tests/realtime_project_mixer_tests.cpp)
+  target_link_libraries(hush_realtime_project_mixer_tests PRIVATE hush_core)
+  add_test(NAME hush_realtime_project_mixer_tests COMMAND hush_realtime_project_mixer_tests)
+
   add_executable(hush_gui_engine_command_path_tests tests/gui_engine_command_path_tests.cpp)
   target_link_libraries(hush_gui_engine_command_path_tests PRIVATE hush_core)
   add_test(NAME hush_gui_engine_command_path_tests COMMAND hush_gui_engine_command_path_tests)
@@ -223,6 +229,11 @@ if(HUSH_BUILD_TESTS)
   target_link_libraries(hush_autosave_lifecycle_tests PRIVATE hush_core Threads::Threads)
   target_compile_features(hush_autosave_lifecycle_tests PRIVATE cxx_std_20)
   add_test(NAME hush_autosave_lifecycle_tests COMMAND hush_autosave_lifecycle_tests)
+
+  add_executable(hush_host_final_save_tests tests/host_final_save_tests.cpp)
+  target_link_libraries(hush_host_final_save_tests PRIVATE hush_core)
+  target_compile_features(hush_host_final_save_tests PRIVATE cxx_std_20)
+  add_test(NAME hush_host_final_save_tests COMMAND hush_host_final_save_tests)
 
   add_executable(hush_project_close_policy_tests tests/project_close_policy_tests.cpp)
   target_include_directories(hush_project_close_policy_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -276,6 +287,7 @@ if(HUSH_BUILD_TESTS)
     target_compile_options(hush_recovery_restart_tests PRIVATE /UNDEBUG)
     target_compile_options(hush_recovery_partial_write_tests PRIVATE /UNDEBUG)
     target_compile_options(hush_autosave_lifecycle_tests PRIVATE /UNDEBUG)
+    target_compile_options(hush_host_final_save_tests PRIVATE /UNDEBUG)
     target_compile_options(hush_project_close_policy_tests PRIVATE /UNDEBUG)
     target_compile_options(hush_wav_writer_tests PRIVATE /UNDEBUG)
     target_compile_options(hush_project_wav_export_tests PRIVATE /UNDEBUG)
@@ -294,6 +306,7 @@ if(HUSH_BUILD_TESTS)
     target_compile_options(hush_mixer_engine_bridge_tests PRIVATE /UNDEBUG)
     target_compile_options(hush_realtime_track_mixer_tests PRIVATE /UNDEBUG)
     target_compile_options(hush_realtime_track_bus_router_tests PRIVATE /UNDEBUG)
+    target_compile_options(hush_realtime_project_mixer_tests PRIVATE /UNDEBUG)
     target_compile_options(hush_gui_engine_command_path_tests PRIVATE /UNDEBUG)
     target_compile_options(hush_transport_automation_tests PRIVATE /UNDEBUG)
     target_compile_options(hush_studio_03a_tests PRIVATE /UNDEBUG)
@@ -307,6 +320,7 @@ if(HUSH_BUILD_TESTS)
     target_compile_options(hush_recovery_restart_tests PRIVATE -UNDEBUG)
     target_compile_options(hush_recovery_partial_write_tests PRIVATE -UNDEBUG)
     target_compile_options(hush_autosave_lifecycle_tests PRIVATE -UNDEBUG)
+    target_compile_options(hush_host_final_save_tests PRIVATE -UNDEBUG)
     target_compile_options(hush_project_close_policy_tests PRIVATE -UNDEBUG)
     target_compile_options(hush_wav_writer_tests PRIVATE -UNDEBUG)
     target_compile_options(hush_project_wav_export_tests PRIVATE -UNDEBUG)
@@ -325,6 +339,7 @@ if(HUSH_BUILD_TESTS)
     target_compile_options(hush_mixer_engine_bridge_tests PRIVATE -UNDEBUG)
     target_compile_options(hush_realtime_track_mixer_tests PRIVATE -UNDEBUG)
     target_compile_options(hush_realtime_track_bus_router_tests PRIVATE -UNDEBUG)
+    target_compile_options(hush_realtime_project_mixer_tests PRIVATE -UNDEBUG)
     target_compile_options(hush_gui_engine_command_path_tests PRIVATE -UNDEBUG)
     target_compile_options(hush_transport_automation_tests PRIVATE -UNDEBUG)
     target_compile_options(hush_studio_03a_tests PRIVATE -UNDEBUG)

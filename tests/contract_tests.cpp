@@ -32,6 +32,13 @@ int main() {
     p.routes={{"bus-music","bus-\"master\"\\out",SendTap::PostFader,0.8F}};
     p.media_sources={{"source-1","audio\\take\"one\".wav",48000U,2U,1000U}};
     p.clips={{"clip-\"one\"\\v1","track-1","source-1",0,0U,128U,1.0F}};
+    p.tempo_map={{0.0,120.0},{16.125,89.123456789123}};
+    p.automation_lanes={
+        {"automation-\"gain\"\\lane","track-1.gain\"target\\value",
+         ProjectAutomationInterpolation::Linear,{{0.0,0.5F},{8.0,0.8F},{16.0,0.25F}}},
+        {"automation-mute","track-2.mute",
+         ProjectAutomationInterpolation::Step,{{0.0,0.0F},{4.0,1.0F}}}
+    };
     const auto json=to_json(p); Project loaded; Error err;
     assert(from_json(json,loaded,err)); assert(loaded==p);
     const auto previous_locale = std::locale();
@@ -46,6 +53,14 @@ int main() {
     assert(!from_json(malformed_route_number,loaded,err)); assert(err.code=="route_gain_invalid");
     const std::string malformed_clip_number=R"({"schema_version":1,"id":"bad-clip","pan_law":"equal_power_minus_3_db","tracks":[{"id":"t","name":"T","gain":1,"pan":0,"mute":false,"solo":false}],"media_sources":[{"id":"s","relative_path":"a.wav","sample_rate":48000,"channels":2,"frame_count":128}],"clips":[{"id":"c","track_id":"t","source_id":"s","timeline_start_frame":0,"source_start_frame":0,"frame_count":64,"gain":0.5.7}]})";
     assert(!from_json(malformed_clip_number,loaded,err)); assert(err.code=="audio_clip_number_invalid");
+    const std::string malformed_tempo_number=R"({"schema_version":1,"id":"bad-tempo","pan_law":"equal_power_minus_3_db","tracks":[],"tempo_map":[{"beat":0,"bpm":120.5.6}]})";
+    assert(!from_json(malformed_tempo_number,loaded,err)); assert(err.code=="tempo_point_number_invalid");
+    const std::string malformed_automation_number=R"({"schema_version":1,"id":"bad-automation","pan_law":"equal_power_minus_3_db","tracks":[],"automation_lanes":[{"id":"lane","target":"track.gain","interpolation":"linear","points":[{"beat":0,"value":0.5.7}]}]})";
+    assert(!from_json(malformed_automation_number,loaded,err)); assert(err.code=="automation_point_number_invalid");
+    const std::string invalid_tempo_order=R"({"schema_version":1,"id":"bad-tempo-order","pan_law":"equal_power_minus_3_db","tracks":[],"tempo_map":[{"beat":0,"bpm":120},{"beat":0,"bpm":130}]})";
+    assert(!from_json(invalid_tempo_order,loaded,err)); assert(err.code=="tempo_point_invalid");
+    const std::string invalid_automation_order=R"({"schema_version":1,"id":"bad-automation-order","pan_law":"equal_power_minus_3_db","tracks":[],"automation_lanes":[{"id":"lane","target":"track.gain","interpolation":"step","points":[{"beat":0,"value":0.1},{"beat":0,"value":0.2}]}]})";
+    assert(!from_json(invalid_automation_order,loaded,err)); assert(err.code=="automation_point_invalid");
     const std::string duplicate_track_ids=R"({"schema_version":1,"id":"duplicate-track","pan_law":"equal_power_minus_3_db","tracks":[{"id":"t","name":"one","gain":1,"pan":0,"mute":false,"solo":false},{"id":"t","name":"two","gain":1,"pan":0,"mute":false,"solo":false}]})";
     assert(!from_json(duplicate_track_ids,loaded,err)); assert(err.code=="track_id_duplicate");
     const std::string partly_malformed_tracks=R"({"schema_version":1,"id":"partial-track-parse","pan_law":"equal_power_minus_3_db","tracks":[{"id":"t1","name":"one","gain":1,"pan":0,"mute":false,"solo":false},{"id":"t2","name":"two","gain":1,"pan":0,"mute":false}]})";
@@ -54,6 +69,7 @@ int main() {
 
     const std::string legacy=R"({"schema_version":1,"id":"old","pan_law":"equal_power_minus_3_db","tracks":[]})";
     assert(from_json(legacy,loaded,err)); assert(loaded.buses.empty() && loaded.routes.empty());
+    assert(loaded.tempo_map.empty() && loaded.automation_lanes.empty());
 
     const std::string cyclic=R"({"schema_version":1,"id":"cycle","pan_law":"equal_power_minus_3_db","tracks":[],"buses":[{"id":"a","name":"A"},{"id":"b","name":"B"}],"routes":[{"source_bus_id":"a","destination_bus_id":"b","tap":"post_fader","gain":1},{"source_bus_id":"b","destination_bus_id":"a","tap":"pre_fader","gain":1}]})";
     assert(!from_json(cyclic,loaded,err)); assert(err.code=="bus_route_cycle");
